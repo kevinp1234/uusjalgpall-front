@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
 import type { Player } from '../types/Player'
+import { COUNTRIES } from '../data/countries'
 
 const props = defineProps<{
   player: Player | null
@@ -13,7 +14,6 @@ const emit = defineEmits<{
 
 const form = ref<Player | null>(null)
 
-// Kopeerime valitud mängija andmed vormi, kui aken avaneb
 watch(
     () => props.player,
     (newVal) => {
@@ -27,16 +27,34 @@ function handleSubmit() {
     emit('save', { ...form.value })
   }
 }
+
+function handleKeydown(e: KeyboardEvent) {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    if (form.value) {
+      e.preventDefault()
+      handleSubmit()
+    }
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', handleKeydown))
+onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 </script>
 
 <template>
   <div v-if="form" class="modal-overlay" @click.self="emit('cancel')">
     <div class="modal-box edit-modal">
-      <h3>Muuda mängija andmeid</h3>
+      <h3>Muuda mängija põhiandmeid</h3>
       <form @submit.prevent="handleSubmit">
         <div class="grid">
           <label>Name *<input v-model="form.name" required /></label>
-          <label>Nationality *<input v-model="form.nationality" required /></label>
+          <label>Nationality *
+            <input v-model="form.nationality" list="edit-countries-list" placeholder="Vali või kirjuta riik" required />
+            <datalist id="edit-countries-list">
+              <option v-for="country in COUNTRIES" :key="country" :value="country" />
+            </datalist>
+          </label>
+
           <label>Club *<input v-model="form.club" required /></label>
           <label>Birthdate *<input v-model="form.birthdate" type="date" required /></label>
           <label>Height (cm) *<input v-model.number="form.height" type="number" required /></label>
@@ -49,17 +67,10 @@ function handleSubmit() {
               <option value="Both">Both</option>
             </select>
           </label>
-
-          <label>Speed 0-10m (s)<input v-model.number="form.speed10m" type="number" step="0.01" /></label>
-          <label>Speed 0-30m (s)<input v-model.number="form.speed30m" type="number" step="0.01" /></label>
-          <label>MAS test<input v-model.number="form.masTest" type="number" step="0.01" /></label>
-          <label>Goals<input v-model.number="form.goals" type="number" /></label>
-          <label>Assists<input v-model.number="form.assists" type="number" /></label>
         </div>
-
         <div class="modal-actions">
-          <button type="button" @click="emit('cancel')" class="btn-cancel">Tühista</button>
           <button type="submit" class="btn-add">Salvesta muudatused</button>
+          <button type="button" @click="emit('cancel')" class="btn-delete">Tühista</button>
         </div>
       </form>
     </div>

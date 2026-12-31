@@ -1,10 +1,19 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import type { Player } from '../types/Player'
+import { COUNTRIES } from '../data/countries'
+
+
+const props = defineProps<{
+  isOpen: boolean
+}>()
 
 const emit = defineEmits<{
+  (e: 'close'): void
   (e: 'add-player', player: Player): void
 }>()
+
+const formRef = ref<HTMLFormElement | null>(null)
 
 const emptyPlayer = (): Player => ({
   name: '',
@@ -13,12 +22,7 @@ const emptyPlayer = (): Player => ({
   birthdate: '',
   height: null,
   position: '',
-  preferredFoot: 'Right',
-  speed10m: null,
-  speed30m: null,
-  masTest: null,
-  goals: 0,
-  assists: 0
+  preferredFoot: 'Right'
 })
 
 const form = ref<Player>(emptyPlayer())
@@ -26,32 +30,59 @@ const form = ref<Player>(emptyPlayer())
 function handleSubmit() {
   emit('add-player', { ...form.value })
   form.value = emptyPlayer()
+  emit('close')
 }
+
+function handleClose() {
+  form.value = emptyPlayer()
+  emit('close')
+}
+
+function handleKeydown(e: KeyboardEvent) {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    if (props.isOpen && formRef.value) {
+      e.preventDefault()
+      formRef.value.requestSubmit()
+    }
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', handleKeydown))
+onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 </script>
 
 <template>
-  <form @submit.prevent="handleSubmit" class="player-form">
-    <h3>Lisa uus mängija</h3>
-    <div class="grid">
-      <input v-model="form.name" placeholder="Name *" required />
-      <input v-model="form.nationality" placeholder="Nationality *" required />
-      <input v-model="form.club" placeholder="Club *" required />
-      <input v-model="form.birthdate" type="date" required />
-      <input v-model.number="form.height" type="number" placeholder="Height (cm) *" required />
-      <input v-model="form.position" placeholder="Position (e.g. ST, CB) *" required />
+  <div v-if="isOpen" class="modal-overlay" @click.self="handleClose">
+    <div class="modal-box edit-modal">
+      <h3>Lisa uus mängija</h3>
+      <form ref="formRef" @submit.prevent="handleSubmit">
+        <div class="grid">
+          <label>Name *<input v-model="form.name" placeholder="Ees- ja perekonnanimi" required /></label>
+          <label>Nationality *
+            <input v-model="form.nationality" list="countries-list" placeholder="Vali või kirjuta riik" required />
+            <datalist id="countries-list">
+              <option v-for="country in COUNTRIES" :key="country" :value="country" />
+            </datalist>
+          </label>
+          <label>Club *<input v-model="form.club" placeholder="Klubi nimi" required /></label>
+          <label>Birthdate *<input v-model="form.birthdate" type="date" required /></label>
+          <label>Height (cm) *<input v-model.number="form.height" type="number" placeholder="nt 185" required /></label>
+          <label>Position *<input v-model="form.position" placeholder="nt ST, CM, CB, GK" required /></label>
 
-      <select v-model="form.preferredFoot">
-        <option value="Right">Right foot</option>
-        <option value="Left">Left foot</option>
-        <option value="Both">Both</option>
-      </select>
+          <label>Preferred foot
+            <select v-model="form.preferredFoot">
+              <option value="Right">Right foot</option>
+              <option value="Left">Left foot</option>
+              <option value="Both">Both</option>
+            </select>
+          </label>
+        </div>
 
-      <input v-model.number="form.speed10m" type="number" step="0.01" placeholder="Speed 0-10m (s)" />
-      <input v-model.number="form.speed30m" type="number" step="0.01" placeholder="Speed 0-30m (s)" />
-      <input v-model.number="form.masTest" type="number" step="0.01" placeholder="MAS test" />
-      <input v-model.number="form.goals" type="number" placeholder="Goals" />
-      <input v-model.number="form.assists" type="number" placeholder="Assists" />
+        <div class="modal-actions">
+          <button type="submit" class="btn-add">Lisa mängija</button>
+          <button type="button" @click="handleClose" class="btn-cancel">Tühista</button>
+        </div>
+      </form>
     </div>
-    <button type="submit" class="btn-add">Lisa mängija</button>
-  </form>
+  </div>
 </template>

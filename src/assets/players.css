@@ -1,33 +1,45 @@
+/* Tõstab kogu rakenduse keskele ja kasutab ekraani laiust ära */
+body, #app {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    display: block !important;
+}
+
 .container {
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    margin: 0;
-    padding: 20px 30px;
+    width: 96%;
+    max-width: 1600px;
+    margin: 0 auto !important;
+    padding: 30px 20px;
     font-family: Arial, sans-serif;
 }
 
-.player-form {
-    background: #f4f6f8;
-    padding: 20px;
-    border-radius: 8px;
-    margin-bottom: 30px;
-    color: #222;
+.top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #3a3a3a;
+    padding-bottom: 16px;
 }
 
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 12px;
-    margin-bottom: 15px;
+.top-header h1 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: 0.5px;
 }
 
-input, select {
-    padding: 8px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    background: white;
-    color: #222;
+/* Hoiab nimed, kuupäevad ja pealkirjad ühel real */
+th, td {
+    white-space: nowrap;
+    padding: 12px 14px;
+}
+
+th {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .btn-add {
@@ -120,4 +132,136 @@ tr:hover {
     font-size: 13px;
     gap: 4px;
     color: #ddd;
+}
+/* Ajaloo nupp ja modaalaken */
+.btn-history {
+    background-color: #17a2b8;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-history:hover {
+    background-color: #138496;
+}
+
+.history-modal {
+    max-width: 900px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: #17a2b8;
+}
+
+.record-form {
+    background: #222;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid #3a3a3a;
+}
+
+.record-form h4 {
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+.record-form label {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    gap: 4px;
+    color: #ddd;
+}
+
+/* Ülemine päis pealkirja ja lisamisnupuga */
+.top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.top-header h1 {
+    margin: 0;
+}
+
+/* Modaalakna kujundus */
+.modal-overlay {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background: rgba(0, 0, 0, 0.75) !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    z-index: 9999 !important;
+}
+
+.modal-box {
+    background: #2b2b2b !important;
+    color: #f5f5f5 !important;
+    padding: 25px 30px !important;
+    border-radius: 10px !important;
+    max-width: 750px;
+    width: 90%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    border: 1px solid #444;
+}
+/* Ühesuurused modaalakna nupud */
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.modal-actions button {
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    min-width: 140px;
+    border-radius: 4px;
+}
+
+/* Taastab 3-veerulise ruudustiku modaalakendes */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.edit-modal label {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    gap: 5px;
+    color: #ddd;
+}
+
+.edit-modal input,
+.edit-modal select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 10px;
+    border-radius: 4px;
+    border: 1px solid #555;
+    background: #fff;
+    color: #222;
 }
