@@ -8,12 +8,14 @@ import PlayerTable from './components/PlayerTable.vue'
 import DeleteModal from './components/DeleteModal.vue'
 import EditModal from './components/EditPlayerModal.vue'
 import PlayerHistoryModal from './components/PlayerHistoryModal.vue'
+import PlayerProfileModal from './components/PlayerProfileModal.vue'
 
 const players = ref<Player[]>([])
 const isAddModalOpen = ref(false)
 const playerToDelete = ref<Player | null>(null)
 const playerToEdit = ref<Player | null>(null)
 const historyPlayerId = ref<number | null>(null)
+const profilePlayerId = ref<number | null>(null)
 
 const searchQuery = ref('')
 const selectedPosition = ref('')
@@ -22,6 +24,10 @@ const API_URL = 'http://localhost:8080/api/players'
 
 const historyPlayer = computed(() =>
     players.value.find((p) => p.id === historyPlayerId.value) || null
+)
+
+const profilePlayer = computed(() =>
+    players.value.find((p) => p.id === profilePlayerId.value) || null
 )
 
 const positions = computed(() => {
@@ -63,21 +69,51 @@ async function loadPlayers() {
   players.value = await response.json()
 }
 
-async function addPlayer(newPlayer: Player) {
-  const response = await fetch(API_URL, {
+async function addPlayer(newPlayer: Player, photoFile?: File | null) {
+  // 1. Salvesta mängija põhiandmed
+  const response = await fetch('http://localhost:8080/api/players', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(newPlayer)
   })
-  if (response.ok) await loadPlayers()
+  if (!response.ok) return
+
+  const createdPlayer: Player = await response.json()
+
+  // 2. Kui valiti ka pilt, lae see kohe uue ID alla üles
+  if (photoFile && createdPlayer.id) {
+    const formData = new FormData()
+    formData.append('file', photoFile)
+
+    await fetch(`http://localhost:8080/api/players/${createdPlayer.id}/photo`, {
+      method: 'POST',
+      body: formData
+    })
+  }
+
+  // 3. Uuenda mängijate nimekiri (alles PÄRAST pildi üleslaadimist!)
+  await fetchPlayers() // <-- asenda oma tabeli värskendamise funktsiooniga
 }
+
 
 async function saveEditedPlayer(updatedPlayer: Player) {
   if (!updatedPlayer.id) return
+
+  // Send only the editable fields to the backend
+  const payload = {
+    name: updatedPlayer.name,
+    nationality: updatedPlayer.nationality,
+    club: updatedPlayer.club,
+    birthdate: updatedPlayer.birthdate,
+    height: updatedPlayer.height,
+    position: updatedPlayer.position,
+    preferredFoot: updatedPlayer.preferredFoot
+  }
+
   const response = await fetch(`${API_URL}/${updatedPlayer.id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(updatedPlayer)
+    body: JSON.stringify(payload)
   })
   if (response.ok) await loadPlayers()
   playerToEdit.value = null
@@ -127,6 +163,7 @@ onMounted(loadPlayers)
 
     <PlayerTable
         :players="filteredPlayers"
+        @profile-click="profilePlayerId = $event.id ?? null"
         @history-click="historyPlayerId = $event.id ?? null"
         @edit-click="playerToEdit = $event"
         @delete-click="playerToDelete = $event"
@@ -155,6 +192,13 @@ onMounted(loadPlayers)
         :player="playerToDelete"
         @cancel="playerToDelete = null"
         @confirm="confirmDelete"
+    />
+
+    <PlayerProfileModal
+        :player="profilePlayer"
+        @close="profilePlayerId = null"
+        @edit-click="playerToEdit = $event"
+        @history-click="historyPlayerId = $event.id ?? null"
     />
   </div>
 </template>

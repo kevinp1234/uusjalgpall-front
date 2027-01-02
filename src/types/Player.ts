@@ -20,6 +20,10 @@ export interface Player {
     height: number | null
     position: string
     preferredFoot: string
+    updatedAt?: string | null
     latestRecord?: PlayerRecord | null
     records?: PlayerRecord[]
+    imageUrl?: string | null
+
 }
+

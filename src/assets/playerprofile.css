@@ -1,0 +1,127 @@
+.profile-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+}
+
+.profile-card {
+    background: #1e1e24;
+    color: inherit;
+    width: 100%;
+    max-width: 720px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+.profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.profile-title {
+    margin: 0 0 4px 0;
+}
+
+.profile-subtitle {
+    margin: 0;
+    opacity: 0.75;
+}
+
+.profile-section {
+    margin-bottom: 18px;
+}
+
+.profile-section-title {
+    margin: 0 0 10px 0;
+    font-size: 1rem;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    margin-bottom: 18px;
+}
+
+.profile-grid small {
+    opacity: 0.7;
+}
+
+.profile-table-scroll {
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.profile-empty {
+    opacity: 0.7;
+    margin: 0;
+}
+
+.btn-profile-close {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: inherit;
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+}
+.player-name-link {
+    cursor: pointer;
+    text-decoration: underline;
+}
+.profile-name-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.profile-updated-badge {
+    font-size: 0.78rem;
+    opacity: 0.75;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+}
+.profile-identity {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.profile-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background-color: #2b2d31;
+    border: 2px solid #44474e;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9aa0a6;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: 0.5px;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

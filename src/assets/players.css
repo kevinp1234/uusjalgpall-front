@@ -265,3 +265,74 @@ tr:hover {
     background: #fff;
     color: #222;
 }
+/* Otsinguriba konteiner */
+.search-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    align-items: center;
+}
+
+/* Tekstiväli ja rippmenüü */
+.search-bar input,
+.search-bar select {
+    background-color: #2b2d31; /* Sobitub tabeli tumeda tooniga */
+    color: #ffffff;
+    border: 1px solid #44474e;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Otsingukast veidi laiemaks */
+.search-bar input {
+    min-width: 260px;
+}
+
+/* Kohatäite (placeholder) teksti toon */
+.search-bar input::placeholder {
+    color: #9aa0a6;
+}
+
+/* Aktiivse lahtri esiletõstmine klikkimisel */
+.search-bar input:focus,
+.search-bar select:focus {
+    border-color: #60a5fa; /* Sinakas rõhk, nagu nimede linkidel */
+    box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.2);
+}
+/* Profiilipildi üleslaadimise ja eelvaate stiilid */
+.photo-status-text {
+    opacity: 0.75;
+}
+
+.photo-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.photo-preview-img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #44474e;
+}
+
+.btn-remove-photo {
+    background-color: #dc2626;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-remove-photo:hover {
+    background-color: #b91c1c;
+}

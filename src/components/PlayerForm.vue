@@ -2,7 +2,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import type { Player } from '../types/Player'
 import { COUNTRIES } from '../data/countries'
-
+import PositionMultiSelect from './PositionMultiSelect.vue'
 
 const props = defineProps<{
   isOpen: boolean
@@ -10,10 +10,14 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'close'): void
-  (e: 'add-player', player: Player): void
+  (e: 'add-player', player: Player, photoFile?: File | null): void
 }>()
 
 const formRef = ref<HTMLFormElement | null>(null)
+const fileInputRef = ref<HTMLInputElement | null>(null)
+const positionError = ref(false)
+const selectedFile = ref<File | null>(null)
+const previewUrl = ref<string | null>(null)
 
 const emptyPlayer = (): Player => ({
   name: '',
@@ -27,14 +31,36 @@ const emptyPlayer = (): Player => ({
 
 const form = ref<Player>(emptyPlayer())
 
-function handleSubmit() {
-  emit('add-player', { ...form.value })
-  form.value = emptyPlayer()
-  emit('close')
+function handleFileSelect(event: Event) {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0] || null
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+
+  selectedFile.value = file
+  previewUrl.value = file ? URL.createObjectURL(file) : null
 }
 
-function handleClose() {
+function clearPhoto() {
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+  selectedFile.value = null
+  previewUrl.value = null
+  if (fileInputRef.value) fileInputRef.value.value = ''
+}
+
+function handleSubmit() {
+  if (!form.value.position.trim()) {
+    positionError.value = true
+    return
+  }
+  positionError.value = false
+  emit('add-player', { ...form.value }, selectedFile.value)
+  resetAndClose()
+}
+
+function resetAndClose() {
+  positionError.value = false
   form.value = emptyPlayer()
+  clearPhoto()
   emit('close')
 }
 
@@ -48,11 +74,14 @@ function handleKeydown(e: KeyboardEvent) {
 }
 
 onMounted(() => window.addEventListener('keydown', handleKeydown))
-onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown)
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+})
 </script>
 
 <template>
-  <div v-if="isOpen" class="modal-overlay" @click.self="handleClose">
+  <div v-if="isOpen" class="modal-overlay" @click.self="resetAndClose">
     <div class="modal-box edit-modal">
       <h3>Lisa uus mängija</h3>
       <form ref="formRef" @submit.prevent="handleSubmit">
@@ -67,7 +96,16 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
           <label>Club *<input v-model="form.club" placeholder="Klubi nimi" required /></label>
           <label>Birthdate *<input v-model="form.birthdate" type="date" required /></label>
           <label>Height (cm) *<input v-model.number="form.height" type="number" placeholder="nt 185" required /></label>
-          <label>Position *<input v-model="form.position" placeholder="nt ST, CM, CB, GK" required /></label>
+
+          <div>
+            <span>Position *</span>
+            <PositionMultiSelect
+                v-model="form.position"
+                placeholder="Vali positsioon(id)"
+                @update:model-value="positionError = false"
+            />
+            <small v-if="positionError" style="color: #ff6b6b;">Vali vähemalt üks positsioon</small>
+          </div>
 
           <label>Preferred foot
             <select v-model="form.preferredFoot">
@@ -76,11 +114,26 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
               <option value="Both">Both</option>
             </select>
           </label>
+
+          <label>Profiilipilt (JPEG / PNG)
+            <input
+                ref="fileInputRef"
+                type="file"
+                accept="image/jpeg, image/png, image/webp"
+                @change="handleFileSelect"
+            />
+            <div v-if="previewUrl" class="photo-preview-row">
+              <img :src="previewUrl" alt="Eelvaade" class="photo-preview-img" />
+              <button type="button" @click="clearPhoto" class="btn-remove-photo">
+                Eemalda pilt
+              </button>
+            </div>
+          </label>
         </div>
 
         <div class="modal-actions">
           <button type="submit" class="btn-add">Lisa mängija</button>
-          <button type="button" @click="handleClose" class="btn-cancel">Tühista</button>
+          <button type="button" @click="resetAndClose" class="btn-cancel">Tühista</button>
         </div>
       </form>
     </div>

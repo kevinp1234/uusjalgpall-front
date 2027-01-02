@@ -1,0 +1,46 @@
+.pos-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+.pos-trigger {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #555;
+    background: inherit;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+.pos-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 180px; /* Keritav kõrgus */
+    overflow-y: auto;
+    background: #25252d;
+    border: 1px solid #555;
+    border-radius: 6px;
+    margin-top: 4px;
+    z-index: 1100;
+    padding: 6px;
+}
+
+.pos-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.pos-option:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
